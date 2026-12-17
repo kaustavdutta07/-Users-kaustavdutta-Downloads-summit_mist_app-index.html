@@ -87,7 +87,7 @@
         <span class="font-serif text-lg sm:text-xl font-bold tracking-tight text-ink">Summit &amp; Mist</span>
       </a>
 
-      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600">
+      <nav class="hidden lg:flex items-center gap-4 xl:gap-6 text-sm font-medium text-slate-600 whitespace-nowrap">
         <a href="#destination-studio" class="hover:text-saffron transition-colors">Destinations</a>
         <a href="#himalayan-map" class="hover:text-saffron transition-colors">Route Map</a>
         <a href="#cost-calculator" class="hover:text-saffron transition-colors">Cost Calculator</a>
@@ -168,7 +168,7 @@
         <p class="text-xs font-semibold uppercase tracking-widest text-saffron mb-1">Destination Portals</p>
         <h2 class="font-serif text-2xl sm:text-4xl font-bold text-ink">Explore Each Region in Depth</h2>
       </div>
-      <div class="text-xs text-slate-500 bg-white border border-slate-200 rounded-xl px-3 py-2">
+      <div id="ref-rates-badge" class="text-xs text-slate-500 bg-white border border-slate-200 rounded-xl px-3 py-2">
         Reference Rates: <strong>1 USD = ₹92.18</strong> · <strong>1 EUR = ₹99.50</strong>
       </div>
     </div>
@@ -569,6 +569,33 @@
 
   <script>
     const RATES = { INR: 1, USD: 1 / 92.18, EUR: 1 / 99.50 };
+
+    async function fetchLiveExchangeRates() {
+      try {
+        const res = await fetch('https://api.frankfurter.app/latest?from=INR&to=USD,EUR');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.rates || !data.rates.USD || !data.rates.EUR) return;
+        RATES.USD = data.rates.USD;
+        RATES.EUR = data.rates.EUR;
+        const usdInr = (1 / RATES.USD).toFixed(2);
+        const eurInr = (1 / RATES.EUR).toFixed(2);
+        const badge = document.getElementById('ref-rates-badge');
+        if (badge) {
+          badge.innerHTML = `Live Rates (${data.date || 'Today'}): <strong>1 USD = ₹${usdInr}</strong> · <strong>1 EUR = ₹${eurInr}</strong>`;
+        }
+        renderDestinationStudio();
+        renderMapHubCard();
+        updateCalculatorUI();
+        renderComparisonTable();
+        const detailPage = document.getElementById('destination-detail-page');
+        if (detailPage && !detailPage.classList.contains('hidden')) {
+          renderFullDestinationPage();
+        }
+      } catch (err) {
+        // Fallback silently to default reference rates when offline
+      }
+    }
 
     const DESTINATIONS = [
       {
@@ -1639,6 +1666,7 @@
       updateCalculatorUI();
       renderComparisonTable();
       updateSavedBadge();
+      fetchLiveExchangeRates();
       if (window.lucide) lucide.createIcons();
 
       document.querySelectorAll('header a[href^="#"]').forEach(link => {
