@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google Search Console: paste your verification meta tag below -->
 <meta name="google-site-verification" content="ZOXxAiFhJ0qj0SR53ikf2ZzUqUSEl_rOow3djSTWHoM" />
 <meta name="google-site-verification" content="Vhu68yqyijdi25yt1BlPro1ejSgMZG7OK9Q4ZJ-n2Ew" />
-  <!-- Google Search Console: paste your verification meta tag below -->
   <meta name="description" content="Private & custom tours across Leh Ladakh, Zanskar Valley, Kashmir, Sikkim, Darjeeling (North Bengal), Northeast India (Meghalaya, Guwahati, Arunachal/Tawang), and Kolkata. Instant trip cost estimates in USD, EUR, and INR by Kaustav Dutta." />
   <meta name="keywords" content="Leh Ladakh tour USD, Zanskar Valley expedition, Kashmir private tour, Sikkim Darjeeling itinerary, Meghalaya Tawang Arunachal tour for foreigners, Kolkata heritage tour, India Himalayan travel agency" />
   <meta name="robots" content="index, follow" />
@@ -1812,9 +1812,17 @@
         state.leads.unshift(lead);
         persist();
         updateSavedBadge();
+        try {
+          fetch('https://script.google.com/macros/s/AKfycbyQ_NfH2ccNN3bWIouYnKvgXzRe3Nxbkqn7853UlzgqVm_SeMPX96a6YRAfwQWPJ1OURg/exec', {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(lead)
+          }).catch(() => {});
+        } catch (err) {}
         document.getElementById('traveler-modal').classList.add('hidden');
         e.target.reset();
-        showToast('Inquiry saved! Kaustav Dutta will connect with you shortly.');
+        showToast('Inquiry sent! Kaustav Dutta will connect with you shortly.');
       });
 
       // Leads Database Modal
